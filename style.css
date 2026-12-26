@@ -16,6 +16,22 @@ body {
   display: none !important;
 }
 
+/* PLAYER DA MÚSICA */
+
+#musicPlayer {
+  position: fixed;
+  width: 220px;
+  height: 124px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10001;
+  border: 2px solid #f3a0cc;
+  border-radius: 12px;
+  background: #160d2c;
+}
+
+/* TELAS */
+
 .screen {
   min-height: 100vh;
   width: 100%;
@@ -25,7 +41,7 @@ body {
   padding: 22px;
 }
 
-/* TELA DE ENTRADA */
+/* ENTRADA */
 
 .start-screen {
   background:
@@ -253,16 +269,6 @@ button {
   box-shadow: 0 1px 0 #8e326d;
 }
 
-.music-button {
-  margin-top: 18px;
-  padding: 10px 18px;
-  background: #39204c;
-  border: 2px solid #c879b0;
-  border-radius: 25px;
-  color: #ffd4eb;
-  font-weight: 800;
-}
-
 /* DECLARAÇÃO */
 
 .letter-screen {
@@ -330,6 +336,8 @@ button {
   margin: 25px 0 0;
 }
 
+/* ANIMAÇÕES */
+
 @keyframes heartbeat {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.18); }
@@ -343,6 +351,15 @@ button {
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  #musicPlayer {
+    width: 150px;
+    height: 85px;
+    right: 8px;
+    bottom: 8px;
   }
 }
 
