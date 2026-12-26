@@ -1,190 +1,361 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap');
-
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, #49265e, #130d27 75%);
+  font-family: 'Nunito', sans-serif;
+  background: #160d2c;
   color: white;
-  font-family: Nunito, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
+  overflow-x: hidden;
 }
 
-.game {
+.hidden {
+  display: none !important;
+}
+
+.screen {
+  min-height: 100vh;
   width: 100%;
-  max-width: 430px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
 }
 
-header {
+/* TELA DE ENTRADA */
+
+.start-screen {
+  background:
+    radial-gradient(circle at 20% 20%, #793d91 0, transparent 35%),
+    radial-gradient(circle at 80% 80%, #a83e83 0, transparent 35%),
+    linear-gradient(145deg, #170b32, #3b1859);
+}
+
+.start-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 25px;
+  text-align: center;
+  background: #fff0f8;
+  color: #662653;
+  border: 5px solid #f5a7d1;
+  border-radius: 22px;
+  box-shadow: 0 0 35px #f77dbb66;
+  animation: appear 0.8s ease;
+}
+
+.pixel-heart {
+  font-size: 55px;
+  margin-bottom: 20px;
+  animation: heartbeat 1.2s infinite;
+}
+
+.small-title,
+.letter-subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  line-height: 1.8;
+  color: #b34b8c;
+  margin-bottom: 20px;
+}
+
+.start-card h1 {
+  font-size: clamp(23px, 6vw, 31px);
+  line-height: 1.3;
+  margin-bottom: 17px;
+}
+
+.start-description {
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+button {
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.main-button {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #ff5fa8, #e83d91);
+  color: white;
+  border: 3px solid #9c2869;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #9c2869;
+  transition: transform 0.15s;
+}
+
+.main-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #9c2869;
+}
+
+.no-button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  background: #ead9ed;
+  color: #662653;
+  border: 2px solid #b98cb8;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* JOGO */
+
+.game-screen {
+  min-height: 100vh;
+  padding: 20px 12px 30px;
+  background:
+    radial-gradient(circle at top, #54296f, transparent 50%),
+    #160d2c;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+}
+
+.game-header {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
   margin-bottom: 15px;
 }
 
-.logo {
-  color: #ff9bc4;
-  font: 8px 'Press Start 2P';
+.game-header h1 {
+  font-family: 'Press Start 2P', monospace;
+  color: #ffadd8;
+  font-size: 14px;
   line-height: 1.8;
+  margin-bottom: 10px;
 }
 
-.counter {
-  font: 9px 'Press Start 2P';
-  color: #ffe0ec;
-  white-space: nowrap;
+.game-header p {
+  font-size: 15px;
+  color: #f8dced;
+  line-height: 1.5;
 }
 
-h1 {
-  color: #ffc0d9;
-  font-size: 17px;
-  line-height: 1.6;
-  margin: 12px 0 18px;
+.score-area {
+  display: inline-flex;
+  gap: 12px;
+  margin-top: 13px;
+  padding: 10px 18px;
+  background: #351746;
+  border: 2px solid #d96cae;
+  border-radius: 30px;
+  font-weight: 800;
+  color: #ffd4eb;
 }
 
-.game-frame {
+.score-area strong {
+  color: #ff8fc9;
+}
+
+.game-container {
   position: relative;
-  width: 100%;
-  border: 4px solid #d28bbd;
-  border-radius: 7px;
+  width: min(100%, 360px);
+  border: 5px solid #f3a1d0;
+  border-radius: 12px;
   overflow: hidden;
-  background: #21183d;
-  box-shadow: 0 0 30px #ff83bd40;
+  box-shadow: 0 0 25px #f56ab566;
+  background: #30204c;
 }
 
-canvas {
+#gameCanvas {
   display: block;
   width: 100%;
   height: auto;
   image-rendering: pixelated;
-  touch-action: none;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 35px;
-  margin: 15px 0;
-}
-
-.controls button {
-  width: 90px;
-  height: 55px;
-  font-size: 25px;
-}
-
-button {
-  border: 2px solid #ffd0e2;
-  border-radius: 8px;
-  background: #ff83b2;
-  color: #35142e;
-  font-weight: 900;
-  cursor: pointer;
-  padding: 13px;
-  box-shadow: 0 4px 0 #a94378;
-  touch-action: none;
-}
-
-button:active {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-
-.hint {
-  color: #eac6e4;
-  font-size: 13px;
-}
-
-#music {
-  margin-top: 5px;
-  font-size: 12px;
-  background: #38264e;
-  color: white;
-  box-shadow: none;
-  border-color: #a77cb4;
-}
-
-.overlay {
+.win-message {
   position: absolute;
   inset: 0;
-  background: #130b28eF;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   padding: 18px;
-  z-index: 5;
+  background: #160d2cbb;
+  backdrop-filter: blur(4px);
 }
 
-.hidden {
-  display: none;
-}
-
-.overlay-box,
-.letter {
+.win-card {
   width: 100%;
-  padding: 22px 17px;
-  background: #302047;
-  border: 3px solid #ff91bb;
-  border-radius: 10px;
-  box-shadow: 0 0 25px #ff80b855;
+  padding: 25px 18px;
+  text-align: center;
+  background: #fff0f8;
+  color: #682753;
+  border: 4px solid #f39bc9;
+  border-radius: 18px;
+  animation: appear 0.5s ease;
 }
 
-.overlay h2,
-.letter h2 {
-  color: #ffacd0;
+.big-heart {
+  font-size: 48px;
+  margin-bottom: 10px;
+  animation: heartbeat 1s infinite;
+}
+
+.win-card h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.win-card p {
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+/* CONTROLES */
+
+.mobile-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 16px;
+}
+
+.mobile-controls span {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  text-align: center;
+  line-height: 1.8;
+  color: #f8c8e5;
+}
+
+.control-button {
+  width: 65px;
+  height: 58px;
+  background: #f16cad;
+  color: white;
+  border: 3px solid #ffb5dc;
+  border-radius: 13px;
+  font-size: 25px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #8e326d;
+  touch-action: none;
+}
+
+.control-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #8e326d;
+}
+
+.music-button {
+  margin-top: 18px;
+  padding: 10px 18px;
+  background: #39204c;
+  border: 2px solid #c879b0;
+  border-radius: 25px;
+  color: #ffd4eb;
+  font-weight: 800;
+}
+
+/* DECLARAÇÃO */
+
+.letter-screen {
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at top left, #763b78, transparent 40%),
+    radial-gradient(circle at bottom right, #a93e79, transparent 40%),
+    #170c2b;
+  padding: 35px 15px;
+}
+
+.letter-card {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  padding: 35px 25px;
+  background: linear-gradient(160deg, #fff8fc, #ffe8f3);
+  color: #592346;
+  border: 5px solid #f3a0cc;
+  border-radius: 20px;
+  box-shadow: 0 0 40px #f77dbb55;
+  animation: appear 0.8s ease;
+}
+
+.letter-decoration {
+  text-align: center;
+  font-size: 45px;
+  color: #e84b99;
+  margin-bottom: 18px;
+}
+
+.letter-card h1 {
+  text-align: center;
+  font-size: clamp(26px, 6vw, 38px);
+  color: #a12e70;
+  margin-bottom: 28px;
+}
+
+.letter-text p {
+  font-size: 17px;
+  line-height: 1.9;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.letter-text .final-message {
+  color: #a12e70;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.signature {
+  margin-top: 28px;
+  text-align: right;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #a12e70;
+}
+
+.signature strong {
   font-size: 23px;
 }
 
-.overlay p,
-.letter p {
-  font-size: 15px;
-  line-height: 1.8;
+.bottom-heart {
+  margin: 25px 0 0;
 }
 
-.overlay button {
-  width: 100%;
-  margin-top: 12px;
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
 }
 
-.big-icon {
-  font-size: 48px;
-}
-
-.letter {
-  background: #fff0dc;
-  color: #542b4b;
-  text-align: center;
-}
-
-.letter h2 {
-  color: #a33d75;
-}
-
-.letter h3 {
-  color: #b03d76;
-}
-
-.letter small {
-  font-weight: 900;
-}
-
-@media(max-height:750px) {
-  body {
-    align-items: flex-start;
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(15px);
   }
-  .game {
-    padding-top: 5px;
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
-  canvas {
-    max-height: 65vh;
+}
+
+@media (max-width: 380px) {
+  .letter-card {
+    padding: 28px 18px;
+  }
+
+  .letter-text p {
+    font-size: 16px;
+  }
+
+  .mobile-controls {
+    gap: 9px;
   }
 }
