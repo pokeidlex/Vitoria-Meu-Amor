@@ -1,62 +1,7 @@
-
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uma surpresa para Vitória ❤️</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<main class="game">
-  <header>
-    <div class="logo">♥ WILKYNER & VITÓRIA ♥</div>
-    <div class="counter">CORAÇÕES: <span id="score">0</span>/3</div>
-  </header>
-
-  <h1>Vitória, colete três corações e abra a surpresa! ❤️</h1>
-
-  <div class="game-frame">
-    <canvas id="game" width="360" height="520"></canvas>
-
-    <div id="surpriseButton" class="overlay hidden">
-      <div class="overlay-box">
-        <div class="big-icon">💗</div>
-        <h2>Você conseguiu!</h2>
-        <p>Os três corações foram seus!</p>
-        <button id="openSurprise">ABRIR SURPRESA ❤️</button>
-      </div>
-    </div>
-
-    <div id="loveLetter" class="overlay hidden">
-      <div class="letter">
-        <div class="big-icon">💌</div>
-        <h2>Para minha Vitória</h2>
-        <p>
-          Meu amor, quero que você nunca se esqueça
-          do quanto é especial para mim. A vida fica
-          mais bonita ao seu lado. Quero continuar
-          vivendo aventuras, realizando sonhos e
-          construindo nossa história juntos.
-          Você é meu maior presente!
-        </p>
-        <h3>Eu te amo! ❤️</h3>
-        <small>Com amor, Wilkyner.</small>
-      </div>
-    </div>
+<div id="startScreen" class="start-screen">
+  <div class="start-box">
+    <h1>Vitória, você quer começar o jogo?</h1>
+    <button id="yesButton">SIM ❤️</button>
+    <button id="noButton">NÃO</button>
   </div>
-
-  <div class="controls">
-    <button id="left">◀</button>
-    <button id="right">▶</button>
-  </div>
-
-  <p class="hint">Desvie das pedras e bombas. Pegue os corações!</p>
-  <button id="music">♫ LIGAR MÚSICA</button>
-
-</main>
-
-<script src="script.js"></script>
-</body>
-</html>
+</div>
