@@ -18,19 +18,18 @@ const surpriseButton = document.getElementById("surpriseButton");
 
 const leftButton = document.getElementById("leftButton");
 const rightButton = document.getElementById("rightButton");
-const musicButton = document.getElementById("musicButton");
+
+const musicPlayer = document.getElementById("musicPlayer");
 
 // =====================================
-// ESTADO DO JOGO
+// ESTADO
 // =====================================
 
 let running = false;
 let finished = false;
 let score = 0;
-
 let lastTime = 0;
 let spawnTimer = 0;
-let winningTimer = null;
 
 const keys = {
   left: false,
@@ -41,7 +40,7 @@ const player = {
   x: 180,
   y: 455,
   width: 28,
-  height: 38,
+  height: 42,
   speed: 245,
   invincible: 0
 };
@@ -50,17 +49,47 @@ let objects = [];
 let particles = [];
 
 const stars = Array.from({ length: 55 }, () => ({
-  x: Math.random() * canvas.width,
-  y: Math.random() * canvas.height,
+  x: Math.random() * 360,
+  y: Math.random() * 520,
   size: Math.random() * 2 + 1,
   phase: Math.random() * 6
 }));
 
 // =====================================
-// TELA INICIAL
+// MÚSICA
 // =====================================
 
+// Tenta iniciar a música automaticamente ao abrir o site.
+// Começa sem som para permitir o autoplay em navegadores
+// que bloqueiam reprodução automática com áudio.
+
+function sendMusicCommand(command, args = []) {
+  musicPlayer.contentWindow.postMessage(
+    JSON.stringify({
+      event: "command",
+      func: command,
+      args
+    }),
+    "https://www.youtube.com"
+  );
+}
+
+function tryStartMusic() {
+  sendMusicCommand("playVideo");
+  sendMusicCommand("mute");
+}
+
+// Tenta o autoplay quando a página carrega.
+window.addEventListener("load", () => {
+  setTimeout(tryStartMusic, 1200);
+});
+
+// Ao clicar em SIM, libera o som.
 yesButton.addEventListener("click", () => {
+  sendMusicCommand("playVideo");
+  sendMusicCommand("unMute");
+  sendMusicCommand("setVolume", [100]);
+
   startScreen.classList.add("hidden");
   gameScreen.classList.remove("hidden");
 
@@ -70,6 +99,7 @@ yesButton.addEventListener("click", () => {
   requestAnimationFrame(gameLoop);
 });
 
+// NÃO recarrega a página.
 noButton.addEventListener("click", () => {
   location.reload();
 });
@@ -79,23 +109,35 @@ noButton.addEventListener("click", () => {
 // =====================================
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+  if (
+    event.key === "ArrowLeft" ||
+    event.key.toLowerCase() === "a"
+  ) {
     keys.left = true;
     event.preventDefault();
   }
 
-  if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+  if (
+    event.key === "ArrowRight" ||
+    event.key.toLowerCase() === "d"
+  ) {
     keys.right = true;
     event.preventDefault();
   }
 });
 
 document.addEventListener("keyup", (event) => {
-  if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+  if (
+    event.key === "ArrowLeft" ||
+    event.key.toLowerCase() === "a"
+  ) {
     keys.left = false;
   }
 
-  if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+  if (
+    event.key === "ArrowRight" ||
+    event.key.toLowerCase() === "d"
+  ) {
     keys.right = false;
   }
 });
@@ -128,7 +170,7 @@ setupControl(leftButton, "left");
 setupControl(rightButton, "right");
 
 // =====================================
-// DESENHO DO CENÁRIO
+// CENÁRIO
 // =====================================
 
 function drawBackground(time) {
@@ -141,9 +183,9 @@ function drawBackground(time) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 360, 520);
 
-  // Estrelas piscando
   stars.forEach((star) => {
-    const brightness = 0.4 + Math.abs(Math.sin(time / 700 + star.phase)) * 0.6;
+    const brightness =
+      0.4 + Math.abs(Math.sin(time / 700 + star.phase)) * 0.6;
 
     ctx.globalAlpha = brightness;
     ctx.fillStyle = "#fff3d9";
@@ -160,7 +202,6 @@ function drawBackground(time) {
   ctx.fillStyle = "#493064";
   ctx.fillRect(286, 49, 25, 25);
 
-  // Nuvens
   drawCloud(35, 105);
   drawCloud(190, 155);
 
@@ -191,7 +232,10 @@ function drawCloud(x, y) {
 function drawPlayer(time) {
   ctx.save();
 
-  if (player.invincible > 0 && Math.floor(time / 100) % 2 === 0) {
+  if (
+    player.invincible > 0 &&
+    Math.floor(time / 100) % 2 === 0
+  ) {
     ctx.globalAlpha = 0.35;
   }
 
@@ -245,7 +289,7 @@ function drawPlayer(time) {
 }
 
 // =====================================
-// OBJETOS QUE CAEM
+// OBJETOS
 // =====================================
 
 function spawnObject() {
@@ -263,15 +307,15 @@ function spawnObject() {
 
   objects.push({
     x: 18 + Math.random() * 324,
-    y: -25,
-    size: type === "heart" ? 24 : 27,
+    y: -30,
+    size: type === "heart" ? 30 : 27,
     speed: 115 + Math.random() * 85,
     type,
-    rotation: 0
+    remove: false
   });
 }
 
-function drawHeart(x, y, size) {
+function drawHeart(x, y) {
   ctx.fillStyle = "#ff4e9b";
 
   ctx.fillRect(x + 5, y, 7, 7);
@@ -315,7 +359,7 @@ function drawBomb(x, y, time) {
 function drawObjects(time) {
   objects.forEach((object) => {
     if (object.type === "heart") {
-      drawHeart(object.x, object.y, object.size);
+      drawHeart(object.x, object.y);
     }
 
     if (object.type === "rock") {
@@ -352,7 +396,9 @@ function updateParticles(dt) {
     particle.life -= dt;
   });
 
-  particles = particles.filter((particle) => particle.life > 0);
+  particles = particles.filter(
+    (particle) => particle.life > 0
+  );
 }
 
 function drawParticles() {
@@ -389,7 +435,7 @@ function isColliding(object) {
 }
 
 // =====================================
-// ATUALIZAÇÃO DO JOGO
+// ATUALIZAÇÃO
 // =====================================
 
 function update(dt) {
@@ -420,9 +466,15 @@ function update(dt) {
     if (isColliding(object)) {
       if (object.type === "heart") {
         score++;
-        scoreElement.textContent = `${Math.min(score, 3)} / 3`;
+        scoreElement.textContent =
+          `${Math.min(score, 3)} / 3`;
 
-        createParticles(object.x + 12, object.y + 12, "#ff7eb7");
+        createParticles(
+          object.x + 12,
+          object.y + 12,
+          "#ff7eb7"
+        );
+
         object.remove = true;
 
         if (score >= 3) {
@@ -431,7 +483,12 @@ function update(dt) {
       } else {
         if (player.invincible <= 0) {
           player.invincible = 1;
-          createParticles(player.x + 14, player.y + 15, "#d4d0e9");
+
+          createParticles(
+            player.x + 14,
+            player.y + 15,
+            "#d4d0e9"
+          );
         }
 
         object.remove = true;
@@ -443,7 +500,9 @@ function update(dt) {
     }
   });
 
-  objects = objects.filter((object) => !object.remove);
+  objects = objects.filter(
+    (object) => !object.remove
+  );
 
   updateParticles(dt);
 }
@@ -461,7 +520,7 @@ function finishGame() {
   keys.left = false;
   keys.right = false;
 
-  winningTimer = setTimeout(() => {
+  setTimeout(() => {
     winMessage.classList.remove("hidden");
   }, 450);
 }
@@ -478,7 +537,7 @@ surpriseButton.addEventListener("click", () => {
 });
 
 // =====================================
-// DESENHO PRINCIPAL
+// DESENHO
 // =====================================
 
 function draw(time) {
@@ -489,13 +548,17 @@ function draw(time) {
 }
 
 // =====================================
-// LOOP DO JOGO
+// LOOP
 // =====================================
 
 function gameLoop(time) {
   if (!running) return;
 
-  const dt = Math.min((time - lastTime) / 1000, 0.035);
+  const dt = Math.min(
+    (time - lastTime) / 1000,
+    0.035
+  );
+
   lastTime = time;
 
   update(dt);
@@ -505,84 +568,3 @@ function gameLoop(time) {
     requestAnimationFrame(gameLoop);
   }
 }
-
-// =====================================
-// MÚSICA
-// =====================================
-
-let audioContext = null;
-let musicInterval = null;
-let musicPlaying = false;
-let noteIndex = 0;
-
-const melody = [
-  523.25, 659.25, 783.99, 659.25,
-  587.33, 698.46, 783.99, 698.46,
-  523.25, 659.25, 880.00, 783.99
-];
-
-function playNote(frequency) {
-  if (!audioContext) return;
-
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-
-  oscillator.type = "sine";
-  oscillator.frequency.value = frequency;
-
-  gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.07,
-    audioContext.currentTime + 0.05
-  );
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    audioContext.currentTime + 0.5
-  );
-
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + 0.55);
-}
-
-function startMusic() {
-  if (musicPlaying) return;
-
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioContextClass) {
-    musicButton.textContent = "MÚSICA INDISPONÍVEL";
-    return;
-  }
-
-  audioContext = audioContext || new AudioContextClass();
-  audioContext.resume();
-
-  musicPlaying = true;
-  musicButton.textContent = "♫ DESLIGAR MÚSICA";
-
-  playNote(melody[noteIndex]);
-  noteIndex = (noteIndex + 1) % melody.length;
-
-  musicInterval = setInterval(() => {
-    playNote(melody[noteIndex]);
-    noteIndex = (noteIndex + 1) % melody.length;
-  }, 420);
-}
-
-function stopMusic() {
-  musicPlaying = false;
-  clearInterval(musicInterval);
-  musicButton.textContent = "♫ LIGAR MÚSICA";
-}
-
-musicButton.addEventListener("click", () => {
-  if (musicPlaying) {
-    stopMusic();
-  } else {
-    startMusic();
-  }
-});
