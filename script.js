@@ -1,372 +1,588 @@
+// =====================================
+// ELEMENTOS
+// =====================================
 
-const canvas = document.getElementById("game");
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+const letterScreen = document.getElementById("letterScreen");
+
+const yesButton = document.getElementById("yesButton");
+const noButton = document.getElementById("noButton");
+
+const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const W = 360;
-const H = 520;
+const scoreElement = document.getElementById("score");
+const winMessage = document.getElementById("winMessage");
+const surpriseButton = document.getElementById("surpriseButton");
 
+const leftButton = document.getElementById("leftButton");
+const rightButton = document.getElementById("rightButton");
+const musicButton = document.getElementById("musicButton");
+
+// =====================================
+// ESTADO DO JOGO
+// =====================================
+
+let running = false;
+let finished = false;
 let score = 0;
-let objects = [];
-let particles = [];
-let running = true;
+
 let lastTime = 0;
 let spawnTimer = 0;
-let elapsed = 0;
+let winningTimer = null;
+
+const keys = {
+  left: false,
+  right: false
+};
 
 const player = {
-  x: 160,
-  y: 440,
-  w: 32,
-  h: 40,
-  speed: 250,
-  movingLeft: false,
-  movingRight: false,
+  x: 180,
+  y: 455,
+  width: 28,
+  height: 38,
+  speed: 245,
   invincible: 0
 };
 
-const keys = {};
-const stars = Array.from({length:45}, () => ({
-  x: Math.random()*W,
-  y: Math.random()*H,
-  size: Math.random() > .7 ? 3 : 2
+let objects = [];
+let particles = [];
+
+const stars = Array.from({ length: 55 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  size: Math.random() * 2 + 1,
+  phase: Math.random() * 6
 }));
 
-function rect(x,y,w,h,color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x),Math.round(y),w,h);
-}
+// =====================================
+// TELA INICIAL
+// =====================================
 
-// Cenário pixel art
-function drawBackground() {
-  ctx.fillStyle = "#24183f";
-  ctx.fillRect(0,0,W,H);
+yesButton.addEventListener("click", () => {
+  startScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
 
-  // Céu estrelado
-  stars.forEach((s,i) => {
-    ctx.fillStyle =
-      Math.sin(elapsed*2+i) > .5 ? "#fff0c8" : "#a58bbf";
-    ctx.fillRect(s.x,s.y,s.size,s.size);
+  running = true;
+  lastTime = performance.now();
+
+  requestAnimationFrame(gameLoop);
+});
+
+noButton.addEventListener("click", () => {
+  location.reload();
+});
+
+// =====================================
+// CONTROLES DO TECLADO
+// =====================================
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+    keys.left = true;
+    event.preventDefault();
+  }
+
+  if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+    keys.right = true;
+    event.preventDefault();
+  }
+});
+
+document.addEventListener("keyup", (event) => {
+  if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+    keys.left = false;
+  }
+
+  if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+    keys.right = false;
+  }
+});
+
+// =====================================
+// CONTROLES DO CELULAR
+// =====================================
+
+function setupControl(button, direction) {
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    keys[direction] = true;
+    button.setPointerCapture(event.pointerId);
   });
 
-  // Lua
-  ctx.fillStyle = "#ffe5a5";
-  ctx.fillRect(270,45,30,30);
-  ctx.fillRect(264,51,42,18);
-  rect(282,39,18,6,"#ffe5a5");
+  button.addEventListener("pointerup", () => {
+    keys[direction] = false;
+  });
 
-  // Montanhas
-  rect(0,330,70,80,"#493461");
-  rect(40,300,70,110,"#493461");
-  rect(120,340,90,70,"#38274f");
-  rect(240,310,80,100,"#493461");
-  rect(300,340,60,70,"#38274f");
+  button.addEventListener("pointercancel", () => {
+    keys[direction] = false;
+  });
 
-  // Chão
-  rect(0,475,W,45,"#285c48");
-  rect(0,475,W,6,"#8cc77d");
-
-  for(let i=0;i<18;i++) {
-    rect(i*23,490+(i%2)*10,5,5,"#a1d38b");
-  }
-
-  // Graminhas
-  rect(35,465,5,10,"#a4d88c");
-  rect(180,465,5,10,"#a4d88c");
-  rect(310,465,5,10,"#a4d88c");
+  button.addEventListener("lostpointercapture", () => {
+    keys[direction] = false;
+  });
 }
 
-// Personagem da Vitória
-function drawPlayer() {
-  const x = player.x;
-  const y = player.y;
+setupControl(leftButton, "left");
+setupControl(rightButton, "right");
 
+// =====================================
+// DESENHO DO CENÁRIO
+// =====================================
+
+function drawBackground(time) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, 520);
+
+  gradient.addColorStop(0, "#171a43");
+  gradient.addColorStop(0.55, "#493064");
+  gradient.addColorStop(1, "#9c527f");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 360, 520);
+
+  // Estrelas piscando
+  stars.forEach((star) => {
+    const brightness = 0.4 + Math.abs(Math.sin(time / 700 + star.phase)) * 0.6;
+
+    ctx.globalAlpha = brightness;
+    ctx.fillStyle = "#fff3d9";
+    ctx.fillRect(star.x, star.y, star.size, star.size);
+  });
+
+  ctx.globalAlpha = 1;
+
+  // Lua
+  ctx.fillStyle = "#fff0c5";
+  ctx.fillRect(275, 55, 30, 30);
+  ctx.fillRect(267, 63, 46, 14);
+
+  ctx.fillStyle = "#493064";
+  ctx.fillRect(286, 49, 25, 25);
+
+  // Nuvens
+  drawCloud(35, 105);
+  drawCloud(190, 155);
+
+  // Chão
+  ctx.fillStyle = "#34204b";
+  ctx.fillRect(0, 490, 360, 30);
+
+  ctx.fillStyle = "#67406d";
+  ctx.fillRect(0, 490, 360, 5);
+
+  for (let x = 0; x < 360; x += 25) {
+    ctx.fillStyle = "#4b2b5d";
+    ctx.fillRect(x, 505, 12, 3);
+  }
+}
+
+function drawCloud(x, y) {
+  ctx.fillStyle = "#a68ab9";
+  ctx.fillRect(x, y, 42, 10);
+  ctx.fillRect(x + 8, y - 8, 25, 18);
+  ctx.fillRect(x + 30, y - 3, 15, 13);
+}
+
+// =====================================
+// PERSONAGEM VITÓRIA
+// =====================================
+
+function drawPlayer(time) {
   ctx.save();
 
-  if(player.invincible > 0 &&
-     Math.floor(elapsed*15)%2===0) {
-    ctx.globalAlpha = .4;
+  if (player.invincible > 0 && Math.floor(time / 100) % 2 === 0) {
+    ctx.globalAlpha = 0.35;
   }
 
+  const x = Math.round(player.x);
+  const y = Math.round(player.y);
+
   // Cabelo
-  rect(x+5,y,22,10,"#54243c");
-  rect(x+2,y+7,28,9,"#54243c");
+  ctx.fillStyle = "#542b36";
+  ctx.fillRect(x - 4, y - 5, 36, 13);
+  ctx.fillRect(x - 4, y + 2, 8, 24);
+  ctx.fillRect(x + 24, y + 2, 8, 24);
 
   // Rosto
-  rect(x+7,y+8,18,16,"#ffc99f");
-  rect(x+10,y+14,3,3,"#35203a");
-  rect(x+20,y+14,3,3,"#35203a");
+  ctx.fillStyle = "#f4bb9b";
+  ctx.fillRect(x + 3, y + 5, 22, 19);
 
-  // Corpo
-  rect(x+6,y+25,21,12,"#f47da9");
-  rect(x+12,y+28,9,5,"#fff0dc");
+  // Olhos
+  ctx.fillStyle = "#38202a";
+  ctx.fillRect(x + 8, y + 12, 3, 3);
+  ctx.fillRect(x + 19, y + 12, 3, 3);
 
-  // Pernas animadas
-  const leg = Math.sin(elapsed*12)*3;
-  rect(x+8,y+37,6,7+leg,"#f4c9aa");
-  rect(x+21,y+37,6,7-leg,"#f4c9aa");
+  // Sorriso
+  ctx.fillRect(x + 12, y + 19, 7, 2);
+
+  // Vestido
+  ctx.fillStyle = "#ff73ad";
+  ctx.fillRect(x + 2, y + 25, 24, 12);
+  ctx.fillRect(x - 2, y + 29, 32, 7);
+
+  // Braços
+  ctx.fillStyle = "#f4bb9b";
+  ctx.fillRect(x - 5, y + 26, 6, 10);
+  ctx.fillRect(x + 27, y + 26, 6, 10);
+
+  // Pernas
+  ctx.fillStyle = "#f4bb9b";
+  ctx.fillRect(x + 5, y + 36, 6, 5);
+  ctx.fillRect(x + 18, y + 36, 6, 5);
+
+  // Sapatos
+  ctx.fillStyle = "#65345f";
+  ctx.fillRect(x + 3, y + 40, 10, 4);
+  ctx.fillRect(x + 17, y + 40, 10, 4);
+
+  // Laço
+  ctx.fillStyle = "#ffb8dd";
+  ctx.fillRect(x + 22, y - 6, 8, 6);
+  ctx.fillRect(x + 26, y - 9, 5, 5);
 
   ctx.restore();
 }
 
-// Objetos pixelados
-function drawHeart(x,y) {
-  const c = "#ff4e91";
-  rect(x+5,y,10,5,c);
-  rect(x+20,y,10,5,c);
-  rect(x,y+5,35,10,c);
-  rect(x+5,y+15,25,5,c);
-  rect(x+10,y+20,15,5,c);
-  rect(x+15,y+25,5,5,c);
-  rect(x+7,y+5,5,5,"#ffc0d9");
-}
+// =====================================
+// OBJETOS QUE CAEM
+// =====================================
 
-function drawRock(x,y) {
-  rect(x+7,y,16,5,"#aaa3bb");
-  rect(x,y+5,30,15,"#817c99");
-  rect(x+5,y+20,20,5,"#aaa3bb");
-  rect(x+5,y+8,5,5,"#d3c8da");
-}
-
-function drawBomb(x,y) {
-  rect(x+10,y,10,5,"#ffcb78");
-  rect(x+7,y+5,18,5,"#252438");
-  rect(x,y+10,30,20,"#252438");
-  rect(x+5,y+30,20,5,"#252438");
-  rect(x+5,y+15,5,5,"#77718a");
-}
-
-// Criar objetos que caem
 function spawnObject() {
+  const roll = Math.random();
+
   let type;
 
-  if(score < 3 && Math.random() < .40) {
+  if (roll < 0.48) {
     type = "heart";
+  } else if (roll < 0.76) {
+    type = "rock";
   } else {
-    type = Math.random() < .5 ? "rock" : "bomb";
+    type = "bomb";
   }
 
   objects.push({
-    x: 10+Math.random()*(W-50),
-    y: -40,
+    x: 18 + Math.random() * 324,
+    y: -25,
+    size: type === "heart" ? 24 : 27,
+    speed: 115 + Math.random() * 85,
     type,
-    speed: 135+Math.random()*85,
-    size: 32
+    rotation: 0
   });
 }
 
-// Partículas da coleta
-function burst(x,y) {
-  for(let i=0;i<12;i++) {
+function drawHeart(x, y, size) {
+  ctx.fillStyle = "#ff4e9b";
+
+  ctx.fillRect(x + 5, y, 7, 7);
+  ctx.fillRect(x + 16, y, 7, 7);
+  ctx.fillRect(x, y + 6, 28, 7);
+  ctx.fillRect(x + 4, y + 13, 20, 6);
+  ctx.fillRect(x + 8, y + 19, 12, 6);
+  ctx.fillRect(x + 12, y + 25, 4, 5);
+
+  ctx.fillStyle = "#ffb0d3";
+  ctx.fillRect(x + 5, y + 4, 5, 4);
+}
+
+function drawRock(x, y) {
+  ctx.fillStyle = "#9696b1";
+  ctx.fillRect(x + 5, y, 16, 7);
+  ctx.fillRect(x, y + 7, 27, 14);
+  ctx.fillRect(x + 5, y + 21, 18, 5);
+
+  ctx.fillStyle = "#c4c3d1";
+  ctx.fillRect(x + 7, y + 5, 6, 5);
+}
+
+function drawBomb(x, y, time) {
+  ctx.fillStyle = "#282433";
+  ctx.fillRect(x + 4, y + 7, 20, 20);
+  ctx.fillRect(x, y + 12, 28, 11);
+
+  ctx.fillStyle = "#f7a84a";
+  ctx.fillRect(x + 11, y + 1, 8, 8);
+
+  if (Math.floor(time / 130) % 2 === 0) {
+    ctx.fillStyle = "#fff2a6";
+    ctx.fillRect(x + 19, y, 5, 5);
+  }
+
+  ctx.fillStyle = "#ff6a47";
+  ctx.fillRect(x + 7, y + 12, 5, 5);
+}
+
+function drawObjects(time) {
+  objects.forEach((object) => {
+    if (object.type === "heart") {
+      drawHeart(object.x, object.y, object.size);
+    }
+
+    if (object.type === "rock") {
+      drawRock(object.x, object.y);
+    }
+
+    if (object.type === "bomb") {
+      drawBomb(object.x, object.y, time);
+    }
+  });
+}
+
+// =====================================
+// PARTÍCULAS
+// =====================================
+
+function createParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
     particles.push({
-      x:x+15,
-      y:y+15,
-      vx:(Math.random()-.5)*180,
-      vy:(Math.random()-.5)*180,
-      life:.6
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 150,
+      vy: (Math.random() - 0.8) * 150,
+      life: 0.7,
+      color
     });
   }
 }
 
 function updateParticles(dt) {
-  particles.forEach(p => {
-    p.x += p.vx*dt;
-    p.y += p.vy*dt;
-    p.life -= dt;
+  particles.forEach((particle) => {
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.life -= dt;
   });
 
-  particles = particles.filter(p=>p.life>0);
+  particles = particles.filter((particle) => particle.life > 0);
+}
 
-  particles.forEach(p=>{
-    ctx.globalAlpha=Math.max(0,p.life/.6);
-    rect(p.x,p.y,4,4,"#ffb5d2");
+function drawParticles() {
+  particles.forEach((particle) => {
+    ctx.globalAlpha = Math.max(0, particle.life / 0.7);
+    ctx.fillStyle = particle.color;
+    ctx.fillRect(particle.x, particle.y, 5, 5);
   });
 
-  ctx.globalAlpha=1;
+  ctx.globalAlpha = 1;
 }
 
-function collide(a,b) {
-  return a.x < b.x+b.size &&
-         a.x+a.w > b.x &&
-         a.y < b.y+b.size &&
-         a.y+a.h > b.y;
+// =====================================
+// COLISÃO
+// =====================================
+
+function isColliding(object) {
+  const playerLeft = player.x - 2;
+  const playerRight = player.x + player.width + 2;
+  const playerTop = player.y;
+  const playerBottom = player.y + player.height;
+
+  const objectLeft = object.x;
+  const objectRight = object.x + object.size;
+  const objectTop = object.y;
+  const objectBottom = object.y + object.size;
+
+  return (
+    playerLeft < objectRight &&
+    playerRight > objectLeft &&
+    playerTop < objectBottom &&
+    playerBottom > objectTop
+  );
 }
+
+// =====================================
+// ATUALIZAÇÃO DO JOGO
+// =====================================
 
 function update(dt) {
-  if(!running) return;
+  if (keys.left) {
+    player.x -= player.speed * dt;
+  }
 
-  elapsed += dt;
+  if (keys.right) {
+    player.x += player.speed * dt;
+  }
 
-  if(player.movingLeft) player.x -= player.speed*dt;
-  if(player.movingRight) player.x += player.speed*dt;
+  player.x = Math.max(5, Math.min(327, player.x));
 
-  player.x = Math.max(0,Math.min(W-player.w,player.x));
-
-  if(player.invincible>0) {
+  if (player.invincible > 0) {
     player.invincible -= dt;
   }
 
   spawnTimer += dt;
 
-  if(spawnTimer > .65) {
+  if (spawnTimer >= 0.85) {
     spawnObject();
     spawnTimer = 0;
   }
 
-  objects.forEach(o=>{
-    o.y += o.speed*dt;
+  objects.forEach((object) => {
+    object.y += object.speed * dt;
 
-    if(collide(player,o)) {
-      if(o.type==="heart") {
+    if (isColliding(object)) {
+      if (object.type === "heart") {
         score++;
-        document.getElementById("score").textContent=score;
-        burst(o.x,o.y);
-        o.remove=true;
+        scoreElement.textContent = `${Math.min(score, 3)} / 3`;
 
-        if(score>=3) {
-          setTimeout(winGame,450);
+        createParticles(object.x + 12, object.y + 12, "#ff7eb7");
+        object.remove = true;
+
+        if (score >= 3) {
+          finishGame();
         }
-      } else if(player.invincible<=0) {
-        player.invincible=1;
-        o.remove=true;
+      } else {
+        if (player.invincible <= 0) {
+          player.invincible = 1;
+          createParticles(player.x + 14, player.y + 15, "#d4d0e9");
+        }
+
+        object.remove = true;
       }
     }
 
-    if(o.y>H+40) o.remove=true;
+    if (object.y > 540) {
+      object.remove = true;
+    }
   });
 
-  objects=objects.filter(o=>!o.remove);
+  objects = objects.filter((object) => !object.remove);
+
+  updateParticles(dt);
 }
 
-function draw() {
-  drawBackground();
+// =====================================
+// FINAL DO JOGO
+// =====================================
 
-  objects.forEach(o=>{
-    if(o.type==="heart") drawHeart(o.x,o.y);
-    if(o.type==="rock") drawRock(o.x,o.y);
-    if(o.type==="bomb") drawBomb(o.x,o.y);
+function finishGame() {
+  if (finished) return;
+
+  finished = true;
+  running = false;
+
+  keys.left = false;
+  keys.right = false;
+
+  winningTimer = setTimeout(() => {
+    winMessage.classList.remove("hidden");
+  }, 450);
+}
+
+surpriseButton.addEventListener("click", () => {
+  winMessage.classList.add("hidden");
+  gameScreen.classList.add("hidden");
+  letterScreen.classList.remove("hidden");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
   });
+});
 
-  drawPlayer();
-  updateParticles(0);
+// =====================================
+// DESENHO PRINCIPAL
+// =====================================
+
+function draw(time) {
+  drawBackground(time);
+  drawObjects(time);
+  drawParticles();
+  drawPlayer(time);
 }
 
-function loop(time) {
-  const dt = Math.min((time-lastTime)/1000 || 0,.04);
-  lastTime=time;
+// =====================================
+// LOOP DO JOGO
+// =====================================
+
+function gameLoop(time) {
+  if (!running) return;
+
+  const dt = Math.min((time - lastTime) / 1000, 0.035);
+  lastTime = time;
 
   update(dt);
-  draw();
+  draw(time);
 
-  requestAnimationFrame(loop);
-}
-
-// Vitória venceu!
-function winGame() {
-  if(!running) return;
-
-  running=false;
-
-  document.getElementById("surpriseButton")
-    .classList.remove("hidden");
-}
-
-document.getElementById("openSurprise")
-  .addEventListener("click",()=>{
-    document.getElementById("surpriseButton")
-      .classList.add("hidden");
-
-    document.getElementById("loveLetter")
-      .classList.remove("hidden");
-  });
-
-// Controles de teclado
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowLeft" || e.key==="a") {
-    player.movingLeft=true;
-    e.preventDefault();
+  if (running) {
+    requestAnimationFrame(gameLoop);
   }
-
-  if(e.key==="ArrowRight" || e.key==="d") {
-    player.movingRight=true;
-    e.preventDefault();
-  }
-});
-
-document.addEventListener("keyup",e=>{
-  if(e.key==="ArrowLeft" || e.key==="a")
-    player.movingLeft=false;
-
-  if(e.key==="ArrowRight" || e.key==="d")
-    player.movingRight=false;
-});
-
-// Controles de celular: segurar a seta
-function control(id,direction) {
-  const btn=document.getElementById(id);
-
-  btn.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    player[direction]=true;
-  });
-
-  ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-    btn.addEventListener(event,()=>{
-      player[direction]=false;
-    });
-  });
 }
 
-control("left","movingLeft");
-control("right","movingRight");
+// =====================================
+// MÚSICA
+// =====================================
 
-// Música original simples
-let audio=null;
-let musicOn=false;
-let musicTimer=null;
-let musicNote=0;
+let audioContext = null;
+let musicInterval = null;
+let musicPlaying = false;
+let noteIndex = 0;
 
-const melody=[261.63,329.63,392,329.63,293.66,349.23,440,392];
+const melody = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 783.99, 698.46,
+  523.25, 659.25, 880.00, 783.99
+];
 
-function playNote() {
-  if(!audio || !musicOn) return;
+function playNote(frequency) {
+  if (!audioContext) return;
 
-  const oscillator=audio.createOscillator();
-  const gain=audio.createGain();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
 
-  oscillator.type="sine";
-  oscillator.frequency.value=melody[musicNote%melody.length];
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
 
-  gain.gain.setValueAtTime(.0001,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.045,audio.currentTime+.1);
-  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.65);
+  gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.07,
+    audioContext.currentTime + 0.05
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audioContext.currentTime + 0.5
+  );
 
   oscillator.connect(gain);
-  gain.connect(audio.destination);
+  gain.connect(audioContext.destination);
 
   oscillator.start();
-  oscillator.stop(audio.currentTime+.7);
-
-  musicNote++;
+  oscillator.stop(audioContext.currentTime + 0.55);
 }
 
-document.getElementById("music").addEventListener("click",async()=>{
-  if(!audio) {
-    audio=new (window.AudioContext||window.webkitAudioContext)();
+function startMusic() {
+  if (musicPlaying) return;
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    musicButton.textContent = "MÚSICA INDISPONÍVEL";
+    return;
   }
 
-  if(audio.state==="suspended") await audio.resume();
+  audioContext = audioContext || new AudioContextClass();
+  audioContext.resume();
 
-  musicOn=!musicOn;
+  musicPlaying = true;
+  musicButton.textContent = "♫ DESLIGAR MÚSICA";
 
-  if(musicOn) {
-    playNote();
-    musicTimer=setInterval(playNote,650);
-    document.getElementById("music").textContent="♫ DESLIGAR MÚSICA";
+  playNote(melody[noteIndex]);
+  noteIndex = (noteIndex + 1) % melody.length;
+
+  musicInterval = setInterval(() => {
+    playNote(melody[noteIndex]);
+    noteIndex = (noteIndex + 1) % melody.length;
+  }, 420);
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  clearInterval(musicInterval);
+  musicButton.textContent = "♫ LIGAR MÚSICA";
+}
+
+musicButton.addEventListener("click", () => {
+  if (musicPlaying) {
+    stopMusic();
   } else {
-    clearInterval(musicTimer);
-    document.getElementById("music").textContent="♫ LIGAR MÚSICA";
+    startMusic();
   }
 });
-
-// Começar diretamente no jogo
-requestAnimationFrame(loop);
