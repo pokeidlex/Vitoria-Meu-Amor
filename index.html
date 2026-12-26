@@ -1,1 +1,67 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma aventura para Vitória ❤️</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="game">
+  <div class="heart">♥</div>
+
+  <section id="inicio" class="tela ativa">
+    <p>UMA AVENTURA ESPECIAL</p>
+    <h1>Vitória,<br>essa aventura é sua!</h1>
+    <p>Prepare-se para uma jornada cheia de amor.</p>
+    <button onclick="iniciar()">COMEÇAR ❤️</button>
+    <small>Feito com amor por Wilkyner</small>
+  </section>
+
+  <section id="fase1" class="tela">
+    <p>FASE 01</p>
+    <h1>Uma pergunta especial...</h1>
+    <p>O que torna minha vida mais bonita?</p>
+    <button onclick="responder(1)">O dinheiro</button>
+    <button onclick="responder(1)">Você, Vitória ❤️</button>
+    <button onclick="responder(1)">As viagens</button>
+    <p id="resposta1"></p>
+  </section>
+
+  <section id="fase2" class="tela">
+    <p>FASE 02</p>
+    <h1>Nosso maior tesouro</h1>
+    <p>O que eu mais quero para o nosso futuro?</p>
+    <button onclick="responder(2)">Construir uma vida ao seu lado ❤️</button>
+    <button onclick="responder(2)">Ganhar na loteria</button>
+    <button onclick="responder(2)">Viajar pelo mundo</button>
+    <p id="resposta2"></p>
+  </section>
+
+  <section id="fase3" class="tela">
+    <p>ÚLTIMA FASE</p>
+    <h1>Você conseguiu! ❤️</h1>
+    <p>Existe um presente esperando por você.</p>
+    <button onclick="finalizar()">ABRIR PRESENTE 🎁</button>
+  </section>
+
+  <section id="final" class="tela">
+    <h1>Eu te amo, Vitória! ❤️</h1>
+    <p>
+      Meu amor, quero que você nunca se esqueça
+      do quanto é especial para mim. A vida fica
+      mais bonita ao seu lado. Quero continuar
+      vivendo aventuras, realizando sonhos e
+      construindo nossa história juntos.
+      Você é meu maior presente!
+    </p>
+    <h2>Com amor, Wilkyner ❤️</h2>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
+
