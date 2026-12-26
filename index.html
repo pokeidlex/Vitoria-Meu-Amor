@@ -1,62 +1,139 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Uma surpresa para Vitória ❤️</title>
   <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<main class="game">
-  <header>
-    <div class="logo">♥ WILKYNER & VITÓRIA ♥</div>
-    <div class="counter">CORAÇÕES: <span id="score">0</span>/3</div>
-  </header>
+  <!-- TELA DE ENTRADA -->
+  <section id="startScreen" class="screen start-screen">
+    <div class="start-card">
+      <div class="pixel-heart">❤️</div>
+      <p class="small-title">UMA SURPRESA ESPECIAL</p>
+      <h1>Vitória, você quer começar o jogo?</h1>
+      <p class="start-description">
+        Prepare-se para uma pequena aventura feita especialmente para você.
+      </p>
 
-  <h1>Vitória, colete três corações e abra a surpresa! ❤️</h1>
+      <button id="yesButton" class="main-button">SIM ❤️</button>
+      <button id="noButton" class="no-button">NÃO</button>
+    </div>
+  </section>
 
-  <div class="game-frame">
-    <canvas id="game" width="360" height="520"></canvas>
+  <!-- JOGO -->
+  <main id="gameScreen" class="game-screen hidden">
+    <header class="game-header">
+      <h1>Uma aventura de amor</h1>
+      <p>Vitória, colete três corações e abra a surpresa.</p>
 
-    <div id="surpriseButton" class="overlay hidden">
-      <div class="overlay-box">
-        <div class="big-icon">💗</div>
-        <h2>Você conseguiu!</h2>
-        <p>Os três corações foram seus!</p>
-        <button id="openSurprise">ABRIR SURPRESA ❤️</button>
+      <div class="score-area">
+        <span>CORAÇÕES:</span>
+        <strong id="score">0 / 3</strong>
       </div>
+    </header>
+
+    <section class="game-container">
+      <canvas id="gameCanvas" width="360" height="520"></canvas>
+
+      <div id="winMessage" class="win-message hidden">
+        <div class="win-card">
+          <div class="big-heart">💗</div>
+          <h2>Você conseguiu!</h2>
+          <p>Agora existe uma surpresa esperando por você...</p>
+          <button id="surpriseButton" class="main-button">
+            ABRIR SURPRESA ❤️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="mobile-controls">
+      <button id="leftButton" class="control-button">◀</button>
+      <span>USE AS SETINHAS PARA SE MOVER</span>
+      <button id="rightButton" class="control-button">▶</button>
     </div>
 
-    <div id="loveLetter" class="overlay hidden">
-      <div class="letter">
-        <div class="big-icon">💌</div>
-        <h2>Para minha Vitória</h2>
+    <button id="musicButton" class="music-button">♫ LIGAR MÚSICA</button>
+  </main>
+
+  <!-- DECLARAÇÃO FINAL -->
+  <section id="letterScreen" class="screen letter-screen hidden">
+    <div class="letter-card">
+      <div class="letter-decoration">♡</div>
+      <p class="letter-subtitle">UMA MENSAGEM DO FUNDO DO MEU CORAÇÃO</p>
+
+      <h1>Para você, Vitória ❤️</h1>
+
+      <div class="letter-text">
         <p>
-          Meu amor, quero que você nunca se esqueça
-          do quanto é especial para mim. A vida fica
-          mais bonita ao seu lado. Quero continuar
-          vivendo aventuras, realizando sonhos e
-          construindo nossa história juntos.
-          Você é meu maior presente!
+          Meu amor, se eu pudesse escolher novamente, entre tantas pessoas,
+          tantos caminhos e tantas possibilidades, meu coração ainda
+          escolheria você.
         </p>
-        <h3>Eu te amo! ❤️</h3>
-        <small>Com amor, Wilkyner.</small>
+
+        <p>
+          Quero que você saiba o quanto é importante na minha vida.
+          Talvez eu nem sempre consiga encontrar as palavras certas para
+          demonstrar tudo o que sinto, mas existe uma coisa que nunca quero
+          que você duvide: eu amo você e não quero perder você.
+        </p>
+
+        <p>
+          Meus dias são melhores quando tenho você ao meu lado. Até os
+          momentos mais simples se tornam especiais quando posso dividir
+          com você uma conversa, uma risada, um abraço ou simplesmente
+          ficar perto, sem precisar dizer nada.
+        </p>
+
+        <p>
+          Não quero que a nossa história seja feita apenas de momentos
+          perfeitos. Quero estar com você também nos dias difíceis, quando
+          as coisas não saírem como planejamos, quando houver dificuldades
+          e quando precisarmos ter paciência um com o outro. Quero aprender,
+          melhorar, compreender e continuar escolhendo você.
+        </p>
+
+        <p>
+          Tenho medo de perder alguém tão especial, porque você ocupa um
+          lugar na minha vida que ninguém poderia ocupar da mesma maneira.
+          Não quero imaginar meus dias sem a sua presença, sem o seu carinho
+          e sem essa felicidade que sinto por ter você comigo.
+        </p>
+
+        <p>
+          Quero continuar criando lembranças, realizando sonhos, vivendo
+          aventuras, fazendo planos e construindo nossa história.
+          Quero olhar para trás no futuro e perceber que, mesmo com todos
+          os desafios, nós tivemos motivos para continuar de mãos dadas.
+        </p>
+
+        <p>
+          Não prometo ser perfeito, mas prometo que meu sentimento é
+          verdadeiro. Quero cuidar do nosso amor, valorizar sua presença
+          e nunca deixar que você se esqueça do quanto é amada.
+        </p>
+
+        <p class="final-message">
+          Se existe algo que eu desejo de verdade, é continuar tendo você
+          ao meu lado. Porque a vida fica mais bonita com você nela.
+          Eu amo você, Vitória. Hoje, amanhã e em todos os dias em que
+          eu tiver a sorte de chamar você de meu amor. ❤️
+        </p>
       </div>
+
+      <div class="signature">
+        Com todo o meu amor,<br>
+        <strong>Wilkyner ❤️</strong>
+      </div>
+
+      <div class="letter-decoration bottom-heart">♡</div>
     </div>
-  </div>
+  </section>
 
-  <div class="controls">
-    <button id="left">◀</button>
-    <button id="right">▶</button>
-  </div>
-
-  <p class="hint">Desvie das pedras e bombas. Pegue os corações!</p>
-  <button id="music">♫ LIGAR MÚSICA</button>
-
-</main>
-
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
