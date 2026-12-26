@@ -9,7 +9,16 @@
 </head>
 <body>
 
-  <!-- TELA DE ENTRADA -->
+  <!-- MÚSICA AFRODITE -->
+  <iframe
+    id="musicPlayer"
+    src="https://www.youtube.com/embed/ryigUw_Y8v0?autoplay=1&mute=1&controls=1&enablejsapi=1&playsinline=1"
+    title="Afrodite - Delacruz e IZA"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin">
+  </iframe>
+
+  <!-- ENTRADA -->
   <section id="startScreen" class="screen start-screen">
     <div class="start-card">
       <div class="pixel-heart">❤️</div>
@@ -18,7 +27,6 @@
       <p class="start-description">
         Prepare-se para uma pequena aventura feita especialmente para você.
       </p>
-
       <button id="yesButton" class="main-button">SIM ❤️</button>
       <button id="noButton" class="no-button">NÃO</button>
     </div>
@@ -29,7 +37,6 @@
     <header class="game-header">
       <h1>Uma aventura de amor</h1>
       <p>Vitória, colete três corações e abra a surpresa.</p>
-
       <div class="score-area">
         <span>CORAÇÕES:</span>
         <strong id="score">0 / 3</strong>
@@ -56,16 +63,13 @@
       <span>USE AS SETINHAS PARA SE MOVER</span>
       <button id="rightButton" class="control-button">▶</button>
     </div>
-
-    <button id="musicButton" class="music-button">♫ LIGAR MÚSICA</button>
   </main>
 
-  <!-- DECLARAÇÃO FINAL -->
+  <!-- CARTA FINAL -->
   <section id="letterScreen" class="screen letter-screen hidden">
     <div class="letter-card">
       <div class="letter-decoration">♡</div>
       <p class="letter-subtitle">UMA MENSAGEM DO FUNDO DO MEU CORAÇÃO</p>
-
       <h1>Para você, Vitória ❤️</h1>
 
       <div class="letter-text">
